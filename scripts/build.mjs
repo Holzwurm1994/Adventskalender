@@ -49,7 +49,11 @@ for (let n = 1; n <= upTo; n++) {
   const q = `comics-enc/quiz${String(n).padStart(2, "0")}.enc`;
   if (existsSync(q)) {
     await mkdir("_site/quiz", { recursive: true });
-    await writeFile(`_site/quiz/quiz${String(n).padStart(2, "0")}.json`, await decryptBytes(key, await readFile(q)));
+    { // Erklärungstexte nicht veröffentlichen, nur Frage und Antworten
+      const quiz = JSON.parse(Buffer.from(await decryptBytes(key, await readFile(q))).toString("utf8"));
+      delete quiz.explain;
+      await writeFile(`_site/quiz/quiz${String(n).padStart(2, "0")}.json`, JSON.stringify(quiz));
+    }
   }
 }
 

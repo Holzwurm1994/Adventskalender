@@ -1066,8 +1066,9 @@ dialog{max-width:min(clamp(1100px,70vw,1700px),96vw)}
           if (i === q.correct) b.classList.add("right"); else if (i === a.c) b.classList.add("wrong"); });
         fb.innerHTML = "";
         var t = document.createElement("b"); if (!a.ok) t.className = "no";
-        t.textContent = a.ok ? "Richtig! " : "Leider nicht. ";
-        fb.appendChild(t); fb.appendChild(document.createTextNode(q.explain));
+        // Nur "Richtig" oder "Falsch", keine Erklärung (damit nichts aus späteren Comics verraten wird)
+        t.textContent = a.ok ? "Richtig!" : "Falsch!";
+        fb.appendChild(t);
       }
       show();
     });
