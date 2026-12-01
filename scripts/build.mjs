@@ -51,7 +51,7 @@ for (let n = 1; n <= upTo; n++) {
     await mkdir("_site/quiz", { recursive: true });
     { // Erklärungstexte nicht veröffentlichen, nur Frage und Antworten
       const quiz = JSON.parse(Buffer.from(await decryptBytes(key, await readFile(q))).toString("utf8"));
-      delete quiz.explain;
+      quiz.explain = ""; // leer statt weg: ältere, noch zwischengespeicherte Seiten zeigen sonst "undefined"
       await writeFile(`_site/quiz/quiz${String(n).padStart(2, "0")}.json`, JSON.stringify(quiz));
     }
   }
