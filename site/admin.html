@@ -102,7 +102,7 @@ code{background:rgba(255,255,255,.12);padding:1px 5px;border-radius:4px}
   const [ges, heute] = await Promise.all([val("geraete"), val("tag-" + p)]);
   const el = document.getElementById("zInfo");
   if (ges === null) { el.textContent = "Zähler gerade nicht erreichbar. Später nochmal versuchen."; return; }
-  el.innerHTML = `<b style="font-size:1.6em">${ges}</b> Geräte insgesamt &nbsp;·&nbsp; <b style="font-size:1.6em">${heute ?? 0}</b> heute`;
+  el.innerHTML = `<b style="font-size:1.6em">${ges}</b> ${ges === 1 ? "Wichtel nutzt" : "Wichtel nutzen"} den Kalender &nbsp;·&nbsp; <b style="font-size:1.6em">${heute ?? 0}</b> heute dabei`;
 })();
 
 import { deriveKey, decryptBytes, encryptBytes } from "./crypto.mjs";

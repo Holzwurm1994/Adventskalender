@@ -78,6 +78,8 @@ h1 .star{color:var(--red);font-size:.7em;vertical-align:.25em}
   #f2c94c;transition:width 1s ease}
 .ruler .fill{background-size:calc(100%*24/var(--n,1)) 100%, auto}
 .ruler::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/48 - 1px),rgba(255,255,255,.18) calc(100%/48 - 1px) calc(100%/48));pointer-events:none}
+.nutzer{margin:4px 0 0;text-align:center;font-size:1.05rem;color:#dfe8f1}
+.nutzer b{color:var(--gold);font-weight:normal;font-size:1.2em}
 .status{margin:10px 0 0;font-size:1.2rem;color:var(--gold);min-height:1.4em;text-align:center}
 
 /* Ziegelwand */
@@ -442,6 +444,7 @@ dialog{max-width:min(clamp(1100px,70vw,1700px),96vw)}
   <div class="label"><span>Baufortschritt</span><b id="count">0 von 24</b></div>
   <div class="ruler"><div class="fill" id="fill"></div></div>
   <p class="status" id="status"></p>
+  <p class="nutzer" id="nutzer" hidden></p>
   <p class="fighthint">Bis zum 1. Dezember ist Schneeballschlacht! Klick oder tipp irgendwo hin und wirf mit.</p>
   <p class="remind"><span class="alt">Jeden Morgen um 7 Uhr erinnern lassen:</span>
     <a class="btn" id="remindBtn" href="erinnerung.ics">📅 iPhone &amp; PC</a>
@@ -1138,12 +1141,19 @@ dialog{max-width:min(clamp(1100px,70vw,1700px),96vw)}
 })();
   // Anonymer Nutzerzähler: zählt jedes Gerät einmal insgesamt und einmal pro Tag (keine Cookies, keine Namen)
   (function(){
-    var API = "https://abacus.jasoncameron.dev/hit/holzwurm-adventskalender-2026/", day;
+    var BASE = "https://abacus.jasoncameron.dev/", NS = "/holzwurm-adventskalender-2026/", day;
     try { day = new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); } catch(e){ return; }
-    function hit(k){ try { fetch(API + k, {mode:"cors", cache:"no-store"}).catch(function(){}); } catch(e){} }
+    function call(op, k){ try { return fetch(BASE + op + NS + k, {mode:"cors", cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); } catch(e){ return Promise.resolve(null); } }
+    function zeige(j){
+      var n = j && +(j.value != null ? j.value : j.count); if (!n) return;
+      var el = document.getElementById("nutzer");
+      el.innerHTML = "<b>" + n + "</b> " + (n === 1 ? "Wichtel nutzt" : "Wichtel nutzen") + " den Kalender. Schöne Adventszeit!";
+      el.hidden = false;
+    }
     try {
-      if (!localStorage.getItem("adventGezaehlt")){ hit("geraete"); localStorage.setItem("adventGezaehlt", "1"); }
-      if (localStorage.getItem("adventGezaehltTag") !== day){ hit("tag-" + day); localStorage.setItem("adventGezaehltTag", day); }
+      if (!localStorage.getItem("adventGezaehlt")){ call("hit", "geraete").then(zeige); localStorage.setItem("adventGezaehlt", "1"); }
+      else call("get", "geraete").then(zeige);
+      if (localStorage.getItem("adventGezaehltTag") !== day){ call("hit", "tag-" + day); localStorage.setItem("adventGezaehltTag", day); }
     } catch(e){}
   })();
 </script>
