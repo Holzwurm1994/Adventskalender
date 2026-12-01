@@ -1136,6 +1136,16 @@ dialog{max-width:min(clamp(1100px,70vw,1700px),96vw)}
   }
   if (!reduce) tick();
 })();
+  // Anonymer Nutzerzähler: zählt jedes Gerät einmal insgesamt und einmal pro Tag (keine Cookies, keine Namen)
+  (function(){
+    var API = "https://abacus.jasoncameron.dev/hit/holzwurm-adventskalender-2026/", day;
+    try { day = new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); } catch(e){ return; }
+    function hit(k){ try { fetch(API + k, {mode:"cors", cache:"no-store"}).catch(function(){}); } catch(e){} }
+    try {
+      if (!localStorage.getItem("adventGezaehlt")){ hit("geraete"); localStorage.setItem("adventGezaehlt", "1"); }
+      if (localStorage.getItem("adventGezaehltTag") !== day){ hit("tag-" + day); localStorage.setItem("adventGezaehltTag", day); }
+    } catch(e){}
+  })();
 </script>
 </body>
 </html>
