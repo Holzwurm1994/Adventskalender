@@ -243,6 +243,25 @@ dialog{max-height:96vh;overflow:auto}
 .story figure{margin:0;background:var(--paper);border:5px solid #4a3220;border-radius:6px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .story img{display:block;width:100%;height:auto;aspect-ratio:1503/1046;background:#fff;cursor:zoom-in}
 .story figcaption{font-family:"Saira Stencil One",sans-serif;color:var(--ink);padding:6px 12px;background:repeating-linear-gradient(-45deg,var(--hazard) 0 14px,#e0b000 14px 28px);border-top:3px solid var(--ink)}
+.story .karte .kinner{display:grid;transform:perspective(1600px) rotateY(0);transition:transform .6s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.story .karte.flipped .kinner{transform:perspective(1600px) rotateY(180deg)}
+.story .kface{grid-area:1/1;position:relative;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;cursor:pointer}
+.story .kfront{display:flex;align-items:center}
+.story .kfront img{cursor:pointer}
+.story .kback{transform:rotateY(180deg);background:var(--paper);display:flex;flex-direction:column;justify-content:center;padding:30px 4px 8px}
+.story .kback .quiz{border-top:0;background:transparent;width:100%;max-width:760px;margin:0 auto;text-align:center}
+.story .kback .quiz h3{font-size:clamp(1rem,1.8vw,1.4rem)}
+.story .kback .quiz .tip{font-size:clamp(.95rem,1.6vw,1.2rem)}
+.story .kback .quiz .q{font-size:clamp(1.2rem,2.6vw,2rem)}
+.story .kback .quiz .opts{justify-content:center}
+.story .kback .quiz button{font-size:clamp(1.05rem,2vw,1.5rem)}
+.story .kback .quiz .fb{font-size:clamp(1.1rem,2.2vw,1.6rem)}
+.story .khint{position:absolute;right:10px;bottom:10px;font-family:"Saira Stencil One",sans-serif;font-size:.95rem;background:var(--hazard);color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:2px 10px;box-shadow:2px 2px 0 var(--ink);pointer-events:none}
+.story .kback-hint{top:10px;bottom:auto;background:#fff}
+.story .karte.noquiz .khint, .story .karte.noquiz .kq{display:none}
+.story figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.story .ktools{display:flex;gap:6px}
+.story .kbtn{font-family:inherit;font-size:.9rem;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:1px 10px;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
 .story .empty{text-align:center;color:var(--muted);font-size:1.1rem}
 
 @media (max-width:560px){
@@ -660,14 +679,33 @@ dialog{max-width:min(clamp(1100px,70vw,1700px),96vw)}
       return;
     }
     list.forEach(function(n){
-      var f = document.createElement("figure");
+      // Karteikarte: vorne der Comic, hinten (durch Antippen umdrehen) das Quiz
+      var f = document.createElement("figure"); f.className = "karte noquiz";
+      var inner = document.createElement("div"); inner.className = "kinner";
+      var front = document.createElement("div"); front.className = "kface kfront";
       var im = document.createElement("img");
       im.loading = "lazy"; im.src = src(n); im.alt = "Adventure Team Comic, " + n + ". Dezember";
-      im.addEventListener("click", function(){ show(n); });
-      var c = document.createElement("figcaption"); c.textContent = n + ". Dezember";
+      var hint = document.createElement("span"); hint.className = "khint"; hint.textContent = "🔄 Quiz";
+      front.appendChild(im); front.appendChild(hint);
+      var back = document.createElement("div"); back.className = "kface kback";
+      var bh = document.createElement("span"); bh.className = "khint kback-hint"; bh.textContent = "↩ zum Comic";
       var qz = document.createElement("div"); qz.className = "quiz"; qz.setAttribute("data-day", n); qz.hidden = true;
-      f.appendChild(im); f.appendChild(c); f.appendChild(qz); storyEl.appendChild(f);
+      back.appendChild(bh); back.appendChild(qz);
+      inner.appendChild(front); inner.appendChild(back);
+      var c = document.createElement("figcaption");
+      var lab = document.createElement("span"); lab.textContent = n + ". Dezember";
+      var tools = document.createElement("span"); tools.className = "ktools";
+      var zb = document.createElement("button"); zb.type = "button"; zb.className = "kbtn"; zb.textContent = "🔍 Groß";
+      tools.appendChild(zb); c.appendChild(lab); c.appendChild(tools);
+      function flip(){ if (f.classList.contains("noquiz")) { show(n); return; }
+        var on = !f.classList.contains("flipped"); f.classList.toggle("flipped", on);
+        SFX.play("zip"); }
+      front.addEventListener("click", flip);
+      back.addEventListener("click", function(e){ if (!e.target.closest("button")) flip(); });
+      zb.addEventListener("click", function(){ show(n); });
+      f.appendChild(inner); f.appendChild(c); storyEl.appendChild(f);
       renderQuiz(n, qz);
+      loadQuiz(n).then(function(q){ if (q) f.classList.remove("noquiz"); });
     });
   }
 
