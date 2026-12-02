@@ -76,5 +76,12 @@ const fold = l => { const b = Buffer.from(l); if (b.length <= 75) return l; cons
   out.push(cur); return out.join("\r\n "); };
 await writeFile("_site/erinnerung.ics", ics.map(fold).join("\r\n") + "\r\n");
 await writeFile("_site/released.json", JSON.stringify({ days, builtAt: new Date().toISOString() }));
+// Versionskennung: die Seite vergleicht sie und lädt sich bei neuer Version selbst neu
+const VERSION = (process.env.GITHUB_SHA || String(Date.now())).slice(0, 12);
+await writeFile("_site/version.json", JSON.stringify({ v: VERSION }));
+for (const f of ["index.html", "admin.html"]) {
+  const fp = `_site/${f}`;
+  await writeFile(fp, (await readFile(fp, "utf8")).replaceAll("__VERSION__", VERSION));
+}
 await writeFile("_site/.nojekyll", "");
 console.log(`Freigegeben: ${days.length} Türchen (${days.join(", ") || "keins"})`);

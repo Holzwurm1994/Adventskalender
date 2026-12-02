@@ -390,6 +390,25 @@ dialog{max-width:min(clamp(1100px,70vw,1700px),96vw)}
 .facts{max-width:34em}
 @media (max-width:560px){.soundbtn .lbl{display:none}.soundbtn{padding:6px 10px;font-size:1.3rem}}
 </style>
+<meta http-equiv="Cache-Control" content="no-cache">
+<script>
+// Automatisch aktualisieren: ist eine neuere Version online, lädt die Seite sich einmal neu
+(function(){
+  var V = "__VERSION__";
+  function check(){
+    if (V.indexOf("__") === 0) return;
+    fetch("version.json?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if (!j || !j.v || j.v === V) return;
+      var k = "adventReload-" + j.v;
+      try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch(e){}
+      location.reload();
+    }).catch(function(){});
+  }
+  check();
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) check(); });
+  setInterval(check, 15*60*1000);
+})();
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
