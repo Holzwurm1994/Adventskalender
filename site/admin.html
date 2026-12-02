@@ -12,6 +12,8 @@ html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--paper);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
 main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
 h1{margin:0 0 4px;font-size:1.8rem}
+.zurueck{position:sticky;top:10px;z-index:5;display:inline-block;margin:0 0 14px;background:var(--gold);color:var(--ink);font-weight:700;text-decoration:none;border:2px solid var(--ink);border-radius:10px;padding:10px 16px;box-shadow:3px 3px 0 var(--ink)}
+.zurueck:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 h2{margin:32px 0 8px;font-size:1.3rem;color:var(--gold)}
 p{margin:6px 0}
 .muted{color:var(--muted)}
@@ -39,6 +41,7 @@ code{background:rgba(255,255,255,.12);padding:1px 5px;border-radius:4px}
 </head>
 <body>
 <main>
+  <a class="zurueck" href="./">← Zurück zum Kalender</a>
   <h1>Adventskalender · Admin</h1>
   <p class="muted">Hier siehst du alle 24 Türchen vorab und kannst Comics austauschen. Ohne das Admin-Passwort sind die Comics nur verschlüsselter Datensalat.</p>
 
@@ -90,6 +93,7 @@ code{background:rgba(255,255,255,.12);padding:1px 5px;border-radius:4px}
       <p>Den Bauvorgang siehst du unter <a href="https://github.com/Holzwurm1994/adventskalender/actions" target="_blank" rel="noopener">Actions</a>. Dort kannst du mit <em>Run workflow</em> auch jederzeit von Hand neu veröffentlichen.</p>
     </div>
   </div>
+  <p style="margin-top:32px"><a class="zurueck" style="position:static" href="./">← Zurück zum Kalender</a></p>
 </main>
 <dialog id="dlg"><img id="big" alt=""></dialog>
 
